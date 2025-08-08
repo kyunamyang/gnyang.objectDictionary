@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
 using System.Linq;
@@ -9,6 +9,7 @@ using gnyang.objectDictionary.ViewModel;
 using gnyang.objectDictionary.Service.Interface;
 using gnyang.objectDictionary.Repository.Interface;
 using System.Transactions;
+using System.Threading.Tasks;
 
 namespace gnyang.objectDictionary.Service
 {
@@ -34,11 +35,11 @@ namespace gnyang.objectDictionary.Service
         }
 
         // 자식 개체까지 조회하여 리턴
-        public FieldViewModel GetById(Guid id)
+        public async Task<FieldViewModel> GetByIdAsync(Guid id)
         {
-            var field = fieldQueryRepository.GetById(id);
-            var user = userQueryRepository.GetById(new Guid(field.UserId));
-            var model = modelQueryRepository.GetById(new Guid(field.ModelId));
+            var field = await fieldQueryRepository.GetByIdAsync(id);
+            var user = await userQueryRepository.GetByIdAsync(new Guid(field.UserId));
+            var model = await modelQueryRepository.GetByIdAsync(new Guid(field.ModelId));
 
             var fieldViewModel = mapper.Map<FieldViewModel>(field);
             var userViewModel = mapper.Map<UserViewModel>(user);
@@ -50,27 +51,27 @@ namespace gnyang.objectDictionary.Service
             return fieldViewModel;
         }
 
-        public IEnumerable<FieldViewModel> GetAll(IDictionary<string, string> conditions)
+        public async Task<IEnumerable<FieldViewModel>> GetAllAsync(IDictionary<string, string> conditions)
         {
-            var fields = fieldQueryRepository.GetAll(conditions);
+            var fields = await fieldQueryRepository.GetAllAsync(conditions);
             return mapper.Map<IEnumerable<FieldViewModel>>(fields);
         }
 
-        public void Create(FieldViewModel fieldViewModel)
+        public async Task CreateAsync(FieldViewModel fieldViewModel)
         {
             var field = mapper.Map<Field>(fieldViewModel);
-            fieldCommandRepository.Create(field);
+            await fieldCommandRepository.CreateAsync(field);
         }
 
-        public void Update(FieldViewModel fieldViewModel)
+        public async Task UpdateAsync(FieldViewModel fieldViewModel)
         {
             var field = mapper.Map<Field>(fieldViewModel);
-            fieldCommandRepository.Update(field);
+            await fieldCommandRepository.UpdateAsync(field);
         }
 
-        public void Delete(Guid id)
+        public async Task DeleteAsync(Guid id)
         {
-            fieldCommandRepository.Delete(id);
+            await fieldCommandRepository.DeleteAsync(id);
         }
     }
 }

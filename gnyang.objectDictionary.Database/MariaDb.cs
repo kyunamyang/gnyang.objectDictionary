@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.Common;
 using System.Collections;
@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using MySql.Data.MySqlClient;
 using Dapper;
 using gnyang.objectDictionary.Common;
+using System.Threading.Tasks;
 
 namespace gnyang.objectDictionary.Database
 {
@@ -20,16 +21,6 @@ namespace gnyang.objectDictionary.Database
         protected string connectionString;
         private string tableName;
 
-        //public MariaDb()
-        //{
-        //    connectionString = string.Empty;
-        //}
-
-        //public MariaDb(string connectionString)
-        //{
-        //    this.connectionString = connectionString;
-        //}
-
         public MariaDb(IConfiguration config)
         {
             string databaseKey = config.GetValue<string>("Database");
@@ -38,17 +29,17 @@ namespace gnyang.objectDictionary.Database
             tableName = typeof(T).Name;
         }
 
-        public T GetById(Guid id)
+        public async Task<T> GetByIdAsync(Guid id)
         {
             using(var db = new MySqlConnection(connectionString))
             {
                 var sql = string.Format("SELECT * FROM {0} WHERE Id = @Id", tableName);
                 
-                return db.QueryFirstOrDefault<T>(sql, new { Id = id.ToString() });
+                return await db.QueryFirstOrDefaultAsync<T>(sql, new { Id = id.ToString() });
             }
         }
 
-        public IEnumerable<T> GetAll(IDictionary<string, string> conditions)
+        public async Task<IEnumerable<T>> GetAllAsync(IDictionary<string, string> conditions)
         {
             using (var db = new MySqlConnection(connectionString))
             {
@@ -60,35 +51,35 @@ namespace gnyang.objectDictionary.Database
                     sql = sql + " WHERE " + and;
                 }
 
-                return db.Query<T>(sql);
+                return await db.QueryAsync<T>(sql);
             }
         }
 
-        public void Create(T t)
+        public async Task CreateAsync(T t)
         {
             var sql = GenerateInsertQuery();
 
             using (var db = new MySqlConnection(connectionString))
             {
-                t.Created = DateTime.Now;
+                t.Created = DateTime.UtcNow;
 
-                db.Execute(sql, t);
+                await db.ExecuteAsync(sql, t);
             }
         }
 
-        public void Update(T t)
+        public async Task UpdateAsync(T t)
         {
             var sql = GenerateUpdateQuery();
 
             using (var db = new MySqlConnection(connectionString))
             {
-                t.Modified = DateTime.Now;
+                t.Modified = DateTime.UtcNow;
 
-                db.Execute(sql, t);
+                await db.ExecuteAsync(sql, t);
             }
         }
 
-        public void Delete(Guid id)
+        public async Task DeleteAsync(Guid id)
         {
             using (var db = new MySqlConnection(connectionString))
             {
@@ -98,7 +89,7 @@ namespace gnyang.objectDictionary.Database
                 // 삭제 플래그 처리
                 var sql = string.Format("UPDATE {0} SET IsDeleted = true, Modified = @Modified WHERE Id = @Id", tableName);
 
-                db.Execute(sql, new { Modified = DateTime.Now, Id = id.ToString() });
+                await db.ExecuteAsync(sql, new { Modified = DateTime.UtcNow, Id = id.ToString() });
             }
         }
 

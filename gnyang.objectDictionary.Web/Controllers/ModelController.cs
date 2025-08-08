@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,7 +22,7 @@ namespace gnyang.objectDictionary.Web.Controllers
         }
 
         [HttpGet]
-        public IEnumerable<ModelViewModel> Get(string startChar)
+        public async Task<IEnumerable<ModelViewModel>> Get(string startChar)
         {
             var conditions = new ConcurrentDictionary<string, string>();
 
@@ -31,17 +31,17 @@ namespace gnyang.objectDictionary.Web.Controllers
                 conditions.TryAdd("StartChar", startChar);
             }
 
-            return service.GetAll(conditions);
+            return await service.GetAllAsync(conditions);
         }
 
         [HttpGet("{id}")]
-        public ModelViewModel Get(Guid id)
+        public async Task<ModelViewModel> Get(Guid id)
         {
-            return service.GetById(id);
+            return await service.GetByIdAsync(id);
         }
 
         [HttpPost]
-        public void Post([FromBody] ModelViewModel m)
+        public async Task Post([FromBody] ModelViewModel m)
         {
             if(m.Id == null)
             {
@@ -51,23 +51,23 @@ namespace gnyang.objectDictionary.Web.Controllers
             // [TEMP] UserId 채우기
             m.User = GetCurrentUser();
 
-            service.Create(m);
+            await service.CreateAsync(m);
         }
 
         // PUT: api/Model/82928937-2279-4F8E-AF7B-5351E9580F71
         [HttpPut("{id}")]
-        public void Put(string id, [FromBody] ModelViewModel m)
+        public async Task Put(string id, [FromBody] ModelViewModel m)
         {
             // [TEMP] UserId 채우기
             m.User = GetCurrentUser();
 
-            service.Update(m);
+            await service.UpdateAsync(m);
         }
 
         [HttpDelete("{id}")]
-        public void Delete(string id)
+        public async Task Delete(string id)
         {
-            service.Delete(new Guid(id));
+            await service.DeleteAsync(new Guid(id));
         }
 
         // [TEMP]

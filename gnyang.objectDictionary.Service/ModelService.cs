@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Transactions;
+using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -37,15 +38,15 @@ namespace gnyang.objectDictionary.Service
         }
 
         // 자식 개체까지 조회하여 리턴
-        public ModelViewModel GetById(Guid id)
+        public async Task<ModelViewModel> GetByIdAsync(Guid id)
         {
-            var model = modelQueryRepository.GetById(id);
+            var model = await modelQueryRepository.GetByIdAsync(id);
 
             var conditions = new ConcurrentDictionary<string, string>();
             conditions.TryAdd("ModelId", id.ToString());
 
-            var fields = fieldQueryRepository.GetAll(conditions);
-            var user = userQueryRepository.GetById(new Guid(model.UserId));
+            var fields = await fieldQueryRepository.GetAllAsync(conditions);
+            var user = await userQueryRepository.GetByIdAsync(new Guid(model.UserId));
 
             var modelViewModel = mapper.Map<ModelViewModel>(model);
             var fieldViewModels = mapper.Map<IEnumerable<FieldViewModel>>(fields);
@@ -57,13 +58,13 @@ namespace gnyang.objectDictionary.Service
             return modelViewModel;
         }
 
-        public IEnumerable<ModelViewModel> GetAll(IDictionary<string, string> conditions)
+        public async Task<IEnumerable<ModelViewModel>> GetAllAsync(IDictionary<string, string> conditions)
         {
-            var models = modelQueryRepository.GetAll(conditions);
+            var models = await modelQueryRepository.GetAllAsync(conditions);
             return mapper.Map<IEnumerable<ModelViewModel>>(models);
         }
 
-        public void Create(ModelViewModel modelViewModel)
+        public async Task CreateAsync(ModelViewModel modelViewModel)
         {
             var model = mapper.Map<Model>(modelViewModel);
             //using(TransactionScope scope = new TransactionScope())
@@ -71,18 +72,18 @@ namespace gnyang.objectDictionary.Service
             //    modelCommandRepository.Create(model);
             //    scope.Complete();
             //}
-            modelCommandRepository.Create(model);
+            await modelCommandRepository.CreateAsync(model);
         }
 
-        public void Update(ModelViewModel modelViewModel)
+        public async Task UpdateAsync(ModelViewModel modelViewModel)
         {
             var model = mapper.Map<Model>(modelViewModel);
-            modelCommandRepository.Update(model);
+            await modelCommandRepository.UpdateAsync(model);
         }
 
-        public void Delete(Guid id)
+        public async Task DeleteAsync(Guid id)
         {
-            modelCommandRepository.Delete(id);
+            await modelCommandRepository.DeleteAsync(id);
         }
     }
 }

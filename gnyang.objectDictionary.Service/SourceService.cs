@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
 using System.Linq;
@@ -9,6 +9,7 @@ using gnyang.objectDictionary.ViewModel;
 using gnyang.objectDictionary.Service.Interface;
 using gnyang.objectDictionary.Repository.Interface;
 using System.Transactions;
+using System.Threading.Tasks;
 
 namespace gnyang.objectDictionary.Service
 {
@@ -34,42 +35,42 @@ namespace gnyang.objectDictionary.Service
         }
 
         // 자식 개체까지 조회하여 리턴
-        public SourceViewModel GetById(Guid id)
+        public async Task<SourceViewModel> GetByIdAsync(Guid id)
         {
-            var source = sourceQueryRepository.GetById(id);
-            var user = userQueryRepository.GetById(new Guid(source.UserId));
+            var source = await sourceQueryRepository.GetByIdAsync(id);
+            var user = await userQueryRepository.GetByIdAsync(new Guid(source.UserId));
 
             var sourceViewModel = mapper.Map<SourceViewModel>(source);
             var userViewModel = mapper.Map<UserViewModel>(user);
-            var modelViewModel = mapper.Map<ModelViewModel>(new Guid(source.ModelId));
+            var modelViewModel = await modelQueryRepository.GetByIdAsync(new Guid(source.ModelId));
 
             sourceViewModel.User = userViewModel;
-            sourceViewModel.Model = modelViewModel;
+            sourceViewModel.Model = mapper.Map<ModelViewModel>(modelViewModel);
 
             return sourceViewModel;
         }
 
-        public IEnumerable<SourceViewModel> GetAll(IDictionary<string, string> conditions)
+        public async Task<IEnumerable<SourceViewModel>> GetAllAsync(IDictionary<string, string> conditions)
         {
-            var sources = sourceQueryRepository.GetAll(conditions);
+            var sources = await sourceQueryRepository.GetAllAsync(conditions);
             return mapper.Map<IEnumerable<SourceViewModel>>(sources);
         }
 
-        public void Create(SourceViewModel sourceViewModel)
+        public async Task CreateAsync(SourceViewModel sourceViewModel)
         {
             var source = mapper.Map<Source>(sourceViewModel);
-            sourceCommandRepository.Create(source);
+            await sourceCommandRepository.CreateAsync(source);
         }
 
-        public void Update(SourceViewModel sourceViewModel)
+        public async Task UpdateAsync(SourceViewModel sourceViewModel)
         {
             var source = mapper.Map<Source>(sourceViewModel);
-            sourceCommandRepository.Update(source);
+            await sourceCommandRepository.UpdateAsync(source);
         }
 
-        public void Delete(Guid id)
+        public async Task DeleteAsync(Guid id)
         {
-            sourceCommandRepository.Delete(id);
+            await sourceCommandRepository.DeleteAsync(id);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,21 +22,21 @@ namespace gnyang.objectDictionary.Web.Controllers
         }
 
         [HttpGet]
-        public IEnumerable<FieldViewModel> Get()
+        public async Task<IEnumerable<FieldViewModel>> Get()
         {
             var conditions = new ConcurrentDictionary<string, string>();
 
-            return service.GetAll(conditions);
+            return await service.GetAllAsync(conditions);
         }
 
         [HttpGet("{id}")]
-        public FieldViewModel Get(Guid id)
+        public async Task<FieldViewModel> Get(Guid id)
         {
-            return service.GetById(id);
+            return await service.GetByIdAsync(id);
         }
 
         [HttpPost]
-        public void Post([FromBody] FieldViewModel f)
+        public async Task Post([FromBody] FieldViewModel f)
         {
             if (f.Id == null)
             {
@@ -46,22 +46,22 @@ namespace gnyang.objectDictionary.Web.Controllers
             // [TEMP] UserId 채우기
             f.User = GetCurrentUser();
             
-            service.Create(f);
+            await service.CreateAsync(f);
         }
 
         [HttpPut("{id}")]
-        public void Put(string id, [FromBody] FieldViewModel f)
+        public async Task Put(string id, [FromBody] FieldViewModel f)
         {
             // [TEMP] UserId 채우기
             f.User = GetCurrentUser();
 
-            service.Update(f);
+            await service.UpdateAsync(f);
         }
 
         [HttpDelete("{id}")]
-        public void Delete(string id)
+        public async Task Delete(string id)
         {
-            service.Delete(new Guid(id));
+            await service.DeleteAsync(new Guid(id));
         }
 
         // [TEMP]

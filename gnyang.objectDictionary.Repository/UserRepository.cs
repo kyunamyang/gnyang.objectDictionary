@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using gnyang.objectDictionary.Common;
 using gnyang.objectDictionary.Entity;
@@ -14,29 +15,29 @@ namespace gnyang.objectDictionary.Repository
 
         }
 
-        public User GetById(Guid id)
+        public async Task<User> GetByIdAsync(Guid id)
         {
-            return (User)db.GetById(id);
+            return (User)await db.GetByIdAsync(id);
         }
 
-        public void Create(User u)
+        public async Task<IEnumerable<User>> GetAllAsync(IDictionary<string, string> conditions)
         {
-            db.Create(u);
+            return (IEnumerable<User>)await db.GetAllAsync(conditions);
         }
 
-        public IEnumerable<User> GetAll(IDictionary<string, string> conditions)
+        public async Task CreateAsync(User u)
         {
-            return (IEnumerable<User>)db.GetAll(conditions);
+            await db.CreateAsync(u);
         }
 
-        public void Update(User u)
+        public async Task UpdateAsync(User u)
         {
-            db.Update(u);
+            await db.UpdateAsync(u);
         }
 
-        public void Delete(Guid id)
+        public async Task DeleteAsync(Guid id)
         {
-            db.Delete(id);
+            await db.DeleteAsync(id);
         }
     }
 }
